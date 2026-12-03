@@ -1,0 +1,6 @@
+.netlify
+.DS_Store
+node_modules
+Geografi-test.html
+preview.html
+__pycache__/

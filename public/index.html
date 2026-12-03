@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geografi</title>
+<meta name="theme-color" content="#0f6e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Geografi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: glad och uppmuntrande, för barn 7–12 år
+   IDEA: en färgglad atlas med en liten jordglob som kompis
+   PICTURE: kartan själv, stor och tryckbar
+   COLOUR and TYPE: himmelsblå bakgrund, en egen färg per kategori, Nunito
+   LAYOUT: en kolumn, stora knappar, svar i ett panel som glider upp nerifrån */
+:root{
+  --bg:#eaf5ff; --card:#ffffff; --ink:#1b2a3a; --muted:#5d6f82; --line:#d6e4f0;
+  --accent:#1d6fd8; --accent-d:#1557ad; --accent-soft:#dcebff;
+  --ok:#1f9d55; --ok-d:#167a41; --ok-soft:#ddf6e7; --bad:#e0452b; --bad-d:#b5321c; --bad-soft:#ffe7e2;
+  --sun:#ffc928; --sun-d:#e0a800;
+  --sea:#bfe3f7; --sea2:#a3d4ef; --land:#fbf6e9; --ctx:#e3e0d6; --border:#8d8371; --lake:#7cc0e4; --hi:#ff8a00;
+  --font:"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1b2a; --card:#18273a; --ink:#eef5fc; --muted:#a3b5c8; --line:#2a3d55;
+    --accent:#5aa8ff; --accent-d:#2f7fd6; --accent-soft:#1b3352;
+    --ok:#4cd486; --ok-d:#2a9d5c; --ok-soft:#173a29; --bad:#ff7a63; --bad-d:#c2452f; --bad-soft:#40211c;
+    --sea:#1d3a52; --sea2:#265071; --land:#3d3b33; --ctx:#2a2c2b; --border:#8a8070; --lake:#3d7fa6; --hi:#ffa31a;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--font)}
+button,input{font-family:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font-size:34px;font-weight:900;margin:0;letter-spacing:-.01em;line-height:1.1}
+h2{font-size:26px;font-weight:900;margin:0;line-height:1.15}
+.sub{color:var(--muted);margin:0 0 18px;font-size:16px;font-weight:600}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 2px 0 var(--line),0 6px 18px rgba(30,80,140,.08)}
+.label{font-size:15px;font-weight:800;color:var(--muted);margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.small{font-size:14px;color:var(--muted);font-weight:600}
+.linkbtn{border:0;background:none;color:var(--accent);font-size:15px;font-weight:800;cursor:pointer;padding:6px}
+.hidden{display:none!important}
+/* chunky buttons */
+.btn{display:block;width:100%;border:0;background:var(--accent);color:#fff;font-weight:900;font-size:19px;padding:16px;border-radius:18px;cursor:pointer;margin-top:12px;
+  box-shadow:0 5px 0 var(--accent-d);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-d)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.okb{background:var(--ok);box-shadow:0 5px 0 var(--ok-d)}
+.btn.badb{background:var(--bad);box-shadow:0 5px 0 var(--bad-d)}
+.btn.inline{width:auto;margin:0;padding:12px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.chip.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-d)}
+.iconbtn{border:0;background:var(--card);width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer;box-shadow:0 3px 0 var(--line);flex:none;display:grid;place-items:center}
+/* mascot */
+.mascot{display:block;flex:none}
+.mascot.bounce{animation:bounce 1.8s ease-in-out infinite}
+.mascot.jump{animation:jump .5s ease-out}
+.mascot.shake{animation:shake .45s ease-in-out}
+@keyframes bounce{50%{transform:translateY(-5px)}}
+@keyframes jump{40%{transform:translateY(-14px) scale(1.06)}}
+@keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.hello{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:12px 16px;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--card);border-left:0}
+.homehead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* home cards */
+.big-cats{display:grid;gap:14px}
+.cat{position:relative;display:flex;gap:16px;align-items:center;text-align:left;border:0;color:#fff;border-radius:26px;padding:20px 18px;cursor:pointer;width:100%;
+  box-shadow:0 6px 0 var(--d);background:var(--c);transition:transform .08s,box-shadow .08s;overflow:hidden}
+.cat:active{transform:translateY(5px);box-shadow:0 1px 0 var(--d)}
+.cat .em{font-size:48px;line-height:1;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
+.cat b{font-size:24px;font-weight:900;display:block;line-height:1.1}
+.cat small{font-size:15px;font-weight:700;opacity:.92}
+.cat .medal{position:absolute;right:14px;top:10px;font-size:26px}
+.minibar{height:10px;background:rgba(255,255,255,.35);border-radius:99px;overflow:hidden;margin-top:10px}
+.minibar i{display:block;height:100%;background:#fff;border-radius:99px;min-width:0}
+.light .minibar{background:var(--line)}.light .minibar i{background:var(--ok)}
+.conts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cont{position:relative;border:0;color:#fff;border-radius:22px;padding:16px 14px;cursor:pointer;text-align:left;background:var(--c);box-shadow:0 5px 0 var(--d);transition:transform .08s,box-shadow .08s}
+.cont:active{transform:translateY(4px);box-shadow:0 1px 0 var(--d)}
+.cont b{display:block;font-size:19px;font-weight:900}
+.cont .em{font-size:36px;display:block;margin-bottom:6px}
+.cont small{font-weight:700;opacity:.92}
+.cont .medal{position:absolute;right:10px;top:8px;font-size:22px}
+/* top bars */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.x{border:0;background:var(--card);color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;cursor:pointer;flex:none;box-shadow:0 3px 0 var(--line)}
+.bar{flex:1;height:16px;background:var(--card);border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 0 var(--line)}
+.bar div{height:100%;background:linear-gradient(90deg,var(--ok),#5fd38d);width:0;transition:width .4s;border-radius:99px}
+.count{font-size:15px;font-weight:800;color:var(--muted);min-width:44px;text-align:right}
+.streak{font-weight:900;font-size:16px;color:#e8590c;min-width:44px;text-align:center;transition:transform .2s}
+.streak.pop{transform:scale(1.4)}
+/* topic screen */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{border:0;background:var(--card);color:var(--ink);border-radius:18px;padding:10px 6px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.tab .te{display:block;font-size:26px;line-height:1.2}
+.tab.on{background:var(--c,var(--accent));color:#fff;box-shadow:0 4px 0 var(--d,var(--accent-d))}
+.progress{display:flex;align-items:center;gap:14px}
+.progress .medal{font-size:40px;line-height:1;flex:none;width:44px;text-align:center}
+.progress b{font-size:19px;font-weight:900}
+.pbar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#5fd38d);border-radius:99px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mode{border:0;background:var(--c);color:#fff;border-radius:22px;padding:14px 6px 12px;cursor:pointer;text-align:center;box-shadow:0 5px 0 var(--d);transition:transform .08s,box-shadow .08s}
+.mode:active{transform:translateY(4px);box-shadow:0 1px 0 var(--d)}
+.mode .ic{display:block;font-size:36px;line-height:1.15}
+.mode b{display:block;font-size:18px;font-weight:900;margin-top:2px}
+.mode{height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mode small{display:block;font-size:13px;font-weight:700;opacity:.92;line-height:1.25;height:2.5em;overflow:hidden}
+.explore-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 2px 8px}
+.explore-h b{font-size:19px;font-weight:900}
+/* map */
+.mapbox{position:relative;width:100%;background:var(--sea);border-radius:22px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 var(--line)}
+.mapbox svg{display:block;width:100%;height:100%}
+.mapbox .zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.mapbox .zoom button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-size:22px;font-weight:900;cursor:pointer;padding:0;box-shadow:0 3px 0 var(--line)}
+.mapbox .tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:8px 16px;font-size:17px;font-weight:900;box-shadow:0 3px 0 var(--line),0 4px 12px rgba(0,0,0,.15);pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s}
+.mapbox .tip.off{opacity:0}
+svg .seabg{fill:var(--sea)}
+svg .ctx{fill:var(--ctx);stroke:var(--border);stroke-width:.6;stroke-opacity:.6}
+svg .pc{fill:var(--land);stroke:var(--border);stroke-width:.9;stroke-linejoin:round}
+svg .lk,svg .water{fill:var(--lake);stroke:var(--border);stroke-width:.4;stroke-opacity:.6}
+svg .sp{fill:var(--sea);stroke:none}
+svg .sp.act{fill:var(--sea2);stroke:#fff;stroke-width:1;stroke-opacity:.8}
+svg .coast{fill:none;stroke:var(--border);stroke-width:.7;pointer-events:none}
+svg .pc.k{stroke:none}
+svg path{vector-effect:non-scaling-stroke}
+svg .act{cursor:pointer}
+svg .water,svg .lk:not(.act),svg .sp:not(.act),svg .ring,svg .cap{pointer-events:none}
+svg .lv1{fill:#ffc9c0}svg .lv2{fill:#ffd98a}svg .lv3{fill:#d4ec9c}svg .lv4{fill:#9edb9f}svg .lv5{fill:#5cbf7a}
+@media (prefers-color-scheme:dark){svg .lv1{fill:#7a3a32}svg .lv2{fill:#7a5c1f}svg .lv3{fill:#56702a}svg .lv4{fill:#2f7a4a}svg .lv5{fill:#3f9c62}}
+svg .hi{fill:var(--hi)!important;animation:blink 1.1s ease-in-out infinite}
+svg .ok{fill:var(--ok)!important;animation:none}
+svg .bad{fill:var(--bad)!important;animation:none}
+@keyframes blink{50%{fill-opacity:.55}}
+svg .dot{fill:var(--land);stroke:var(--border);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
+svg .ring{fill:none;stroke:var(--hi);stroke-width:3.5;vector-effect:non-scaling-stroke;animation:ringp 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+svg .ring.ok{stroke:var(--ok);animation:none}
+svg .ring.bad{stroke:var(--bad);animation:none}
+@keyframes ringp{50%{transform:scale(1.35);opacity:.6}}
+svg .pt{fill:#fff;stroke:#333;stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer}
+svg .pt.lv1{fill:#ff9d8c}svg .pt.lv2{fill:#ffc44d}svg .pt.lv3{fill:#b5d77c}svg .pt.lv4{fill:#62b97b}svg .pt.lv5{fill:#2f9d55}
+svg .pt.hi{fill:var(--hi)!important;stroke:#000}
+svg .pt.ok{fill:var(--ok)!important}svg .pt.bad{fill:var(--bad)!important}
+svg .cap{fill:#e11d48;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion:reduce){svg .hi,svg .ring,.mascot{animation:none!important}}
+/* quiz */
+.q{font-size:24px;font-weight:900;text-align:center;margin:0 0 4px;line-height:1.2}
+.q .nw{white-space:nowrap}
+.q .nm{display:inline-block;background:var(--accent);color:#fff;border-radius:12px;padding:0 10px;margin:2px 0}
+.qh{text-align:center;color:var(--muted);font-size:15px;font-weight:700;margin:4px 0 10px;min-height:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{border:0;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 8px;font-size:18px;font-weight:900;cursor:pointer;min-height:64px;line-height:1.2;
+  box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s,opacity .2s}
+.opt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.opt.ok{background:var(--ok);color:#fff;box-shadow:0 5px 0 var(--ok-d)}
+.opt.bad{background:var(--bad);color:#fff;box-shadow:0 5px 0 var(--bad-d)}
+.opt.gone{opacity:.25}
+.opt:disabled{cursor:default}
+.joker{display:block;margin:14px auto 0;border:0;background:var(--sun);color:#3d2c00;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--sun-d)}
+.joker:disabled{opacity:.4;cursor:default}
+.typerow{display:flex;gap:8px;margin-top:14px}
+input.answer{flex:1;min-width:0;font-size:22px;font-weight:800;text-align:center;padding:13px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+input.answer:focus{border-color:var(--accent)}
+input.answer.ok{border-color:var(--ok);background:var(--ok-soft)}
+input.answer.bad{border-color:var(--bad);background:var(--bad-soft)}
+.giveup{display:block;margin:10px auto 0}
+/* quiz screen fits one screen: question on top, map in the middle, answers at the bottom */
+body.quizmode .wrap{padding:0;max-width:none}
+#quiz{max-width:680px;margin:0 auto;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+#quiz .top{margin-bottom:8px;flex:none}
+#quiz .q{font-size:21px;flex:none}
+#quiz .qh{margin:2px 0 8px;font-size:14px;min-height:0;flex:none}
+#quiz .qh:empty{display:none}
+#qMapWrap{flex:1 1 auto;min-height:120px;display:flex;flex-direction:column;justify-content:center}
+#qMap{flex:none}
+#answerArea{flex:none}
+#quiz .opts{margin-top:10px;gap:10px}
+#quiz .opt{min-height:52px;padding:10px 6px;font-size:17px}
+#quiz .joker{margin:10px auto 0;padding:7px 14px;font-size:14px}
+#quiz .typerow{margin-top:10px}
+#quiz .giveup{margin-top:6px}
+#quiz .linkbtn.giveup{padding:2px}
+@media (max-height:640px){#quiz .q{font-size:18px}#quiz .opt{min-height:44px;font-size:16px}#quiz .joker{margin-top:6px}}
+/* answer sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;transform:translateY(110%);transition:transform .25s ease-out}
+.sheet.show{transform:none}
+.sheet .in{max-width:680px;margin:0 auto;border-radius:24px 24px 0 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+.sheet.good .in{background:var(--ok-soft)}
+.sheet.wrong .in{background:var(--bad-soft)}
+.sheet .head{display:flex;align-items:center;gap:12px}
+.sheet .t{font-size:21px;font-weight:900;line-height:1.15}
+.sheet.good .t{color:var(--ok)}.sheet.wrong .t{color:var(--bad)}
+.sheet .d{font-size:16px;font-weight:700;margin-top:2px}
+.sheet .note{display:block;color:var(--muted);font-size:15px;font-weight:700;margin-top:6px}
+.sheet .btn{margin-top:10px;padding:13px}
+/* result */
+.result{text-align:center;padding:22px 16px}
+.stars{font-size:54px;letter-spacing:6px;margin:6px 0 0;line-height:1.1}
+.stars span{display:inline-block;animation:pop .45s cubic-bezier(.3,1.6,.6,1) both}
+.stars span.off{filter:grayscale(1);opacity:.3}
+@keyframes pop{from{transform:scale(0)}}
+.res-big{font-size:44px;font-weight:900;margin:6px 0 0}
+.missed{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.missed span{font-size:15px;font-weight:800;background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:5px 11px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+.legend{display:flex;gap:6px 12px;flex-wrap:wrap;margin:8px 2px 0;font-size:13px;font-weight:700;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
+.preview-note{background:var(--card);color:var(--muted);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 14px;box-shadow:0 3px 0 var(--line)}
+/* profiles */
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;font-weight:700;color:var(--muted)}
+.who b{color:var(--ink)}
+.who button{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:16px 0}
+.pbtn{border:0;background:var(--card);color:var(--ink);border-radius:22px;padding:18px 10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 5px 0 var(--line)}
+.pbtn .av{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:900}
+.pbtn.add .av{background:var(--line);color:var(--muted)}
+.field{display:block;margin:0 0 14px}
+.field span{display:block;font-size:15px;font-weight:800;margin-bottom:6px}
+.field input{width:100%;font-size:17px;padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.field input:focus{border-color:var(--accent)}
+.pinbox{display:block;width:12rem;margin:18px auto 8px;font-size:34px;letter-spacing:.6em;text-align:center;padding:12px 0 12px .6em;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.pinbox:focus{border-color:var(--accent)}
+.msg{min-height:24px;text-align:center;font-size:16px;font-weight:700;margin:8px 0}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:4px 0 14px}
+.check input{width:20px;height:20px;margin:1px 0 0;flex:none}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:14px}
+.mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow b{flex:1;min-width:110px}
+.mrow input{width:7.5em;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.sbtn{border:0;background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.sbtn.danger{color:#fff;background:var(--bad);box-shadow:0 3px 0 var(--bad-d)}
+footer{text-align:center;color:var(--muted);font-size:12px;font-weight:600;margin-top:24px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="home"></section>
+<section id="topic" class="hidden"></section>
+<section id="prof" class="hidden"></section>
+<section id="quiz" class="hidden">
+  <div class="top">
+    <button class="x" id="quit" aria-label="Avsluta">✕</button>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="streak" id="streak"></div>
+    <div class="count" id="count"></div>
+  </div>
+  <p class="q" id="qText"></p>
+  <p class="qh" id="qHint"></p>
+  <div id="qMapWrap"><div id="qMap"></div></div>
+  <div id="answerArea"></div>
+</section>
+<section id="result" class="hidden"></section>
+</div>
+<div class="sheet" id="sheet" aria-live="polite"></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PREVIEW = !!window.GEO_PREVIEW;
+
+/* ---------- STRUCTURE ---------- */
+const CONTS = [
+  {id:"europa", name:"Europa", em:"🏰"}, {id:"asien", name:"Asien", em:"🏯"}, {id:"afrika", name:"Afrika", em:"🦁"},
+  {id:"nordamerika", name:"Nordamerika", em:"🗽"}, {id:"sydamerika", name:"Sydamerika", em:"🦜"}, {id:"oceanien", name:"Oceanien", em:"🦘"},
+];
+const TOPICS = {
+  sverige: [
+    {id:"landskap", name:"Landskap", what:"landskapet", ask:"Vilket landskap är markerat?", em:"🗺️"},
+    {id:"stader", name:"Städer", what:"staden", ask:"Vilken stad är markerad?", em:"🏙️", points:true},
+    {id:"sjoar", name:"Sjöar", what:"sjön", ask:"Vilken sjö är markerad?", em:"💧"},
+  ],
+  cont: [
+    {id:"lander", name:"Länder", what:"landet", ask:"Vilket land är markerat?", em:"🚩"},
+    {id:"huvudstader", name:"Huvudstäder", src:"lander", cap:true, em:"🏛️"},
+    {id:"hav", name:"Hav", what:"havet", ask:"Vilket hav är markerat?", em:"🌊"},
+  ],
+  varlden: [
+    {id:"kontinenter", name:"Kontinenter", what:"kontinenten", ask:"Vilken kontinent är markerad?", em:"🗺️"},
+    {id:"oceaner", name:"Världshav", what:"världshavet", ask:"Vilket världshav är markerat?", em:"🌊"},
+  ],
+};
+const topicsFor = mapId => mapId==="sverige" ? TOPICS.sverige : mapId==="varlden" ? TOPICS.varlden : TOPICS.cont;
+const mapName = id => id==="sverige" ? "Sverige" : id==="varlden" ? "Världskartan" : CONTS.find(c=>c.id===id).name;
+// all maps' item counts, so the home screen can show progress before a map is loaded
+const COUNTS = {sverige:{landskap:25,stader:53,sjoar:21}, europa:{lander:46,huvudstader:46,hav:17}, asien:{lander:48,huvudstader:47,hav:19},
+  afrika:{lander:54,huvudstader:54,hav:8}, nordamerika:{lander:23,huvudstader:23,hav:14}, sydamerika:{lander:12,huvudstader:12,hav:6},
+  oceanien:{lander:14,huvudstader:14,hav:11}, varlden:{kontinenter:7,oceaner:5}};
+
+/* ---------- STORAGE ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+};
+let session = PREVIEW ? null : store.get("geo-session", null);
+const progKey = () => session ? "geo-progress:"+session.id : "geo-progress";
+let prog = store.get(progKey(), {});             // key -> {l:level 0-5, s:seen, t:last change}
+let state = Object.assign({count:10, tier:1, sound:true}, store.get("geo-state", {}));
+const save = () => { store.set(progKey(), prog); store.set("geo-state", state); };
+const pkey = (mapId, topicId, itemId) => `${mapId}/${topicId}/${itemId}`.slice(0, 40);
+const level = k => prog[k]?.l || 0;
+function mark(k, ok, helped){
+  const p = prog[k] || {l:0, s:0};
+  // a right answer after a hint does not raise the level, but does not lower it either
+  if(!(ok && helped)) p.l = ok ? Math.min(5, p.l+1) : Math.min(1, Math.max(0, p.l-1));
+  p.s = (p.s||0)+1; p.t = Date.now(); prog[k] = p; save(); scheduleSync();
+}
+function known(mapId, topicId){
+  let n = 0; const pre = `${mapId}/${topicId}/`;
+  for(const [k,v] of Object.entries(prog)) if(k.startsWith(pre) && v.l>=3) n++;
+  return n;
+}
+
+/* ---------- MAP DATA ---------- */
+const MAPS = {};
+async function getMap(id){
+  if(MAPS[id]) return MAPS[id];
+  if(window.MAP_DATA && window.MAP_DATA[id]) return MAPS[id] = window.MAP_DATA[id];
+  const r = await fetch("maps/"+id+".json"); if(!r.ok) throw new Error("map");
+  return MAPS[id] = await r.json();
+}
+function itemsFor(data, topic){
+  let list = data.items[topic.src || topic.id] || [];
+  if(topic.cap) list = list.filter(i => i.cap);
+  if(topic.id==="stader" && state.tier===1) list = list.filter(i => i.tier===1);
+  return list;
+}
+
+/* ---------- MAP VIEW ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function makeMap(box, data, topic, opt={}){
+  const W = data.w, H = data.h, isSea = data.id==="varlden";
+  const items = opt.items || itemsFor(data, topic);
+  const pieceItems = {};                      // piece -> active items containing it
+  for(const it of items) for(const p of (it.p||[])) (pieceItems[p] ||= []).push(it);
+  const bbArea = it => it.bb ? (it.bb[2]-it.bb[0])*(it.bb[3]-it.bb[1]) : 0;
+  for(const k in pieceItems) pieceItems[k].sort((a,b)=>bbArea(a)-bbArea(b));
+  let h = "";
+  h += `<rect class="seabg" x="-${W}" y="-${H}" width="${W*3}" height="${H*3}"/>`;
+  const ids = Object.keys(data.pieces);
+  // seas lie under the land, so the coast always comes from the land shapes
+  if(!isSea) for(const pid of ids) if(pid.startsWith("M:")) h += `<path class="sp${pieceItems[pid]?" act":""}" data-p="${esc(pid)}" d="${data.pieces[pid]}"/>`;
+  if(data.bg) h += `<path class="ctx" d="${data.bg}"/>`;
+  const piecePath = (pid, cls) => `<path class="${cls}${pieceItems[pid]?" act":""}" data-p="${esc(pid)}" d="${data.pieces[pid]}"/>`;
+  if(isSea){
+    for(const pid of ids) if(pid.startsWith("M:")) h += piecePath(pid, "sp");
+    for(const pid of ids) if(pid.startsWith("K:")) h += piecePath(pid, "pc k");
+    h += `<path class="coast" d="${data.water}"/>`;
+  } else {
+    for(const pid of ids) if(!pid.startsWith("L:") && !pid.startsWith("M:")) h += piecePath(pid, "pc");
+    if(data.water) h += `<path class="water" d="${data.water}"/>`;
+    for(const pid of ids) if(pid.startsWith("L:")) h += piecePath(pid, "lk");
+  }
+  h += `<g class="dots"></g><g class="pts"></g><g class="over"></g>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${h}</svg>
+    <div class="zoom"><button data-z="in" aria-label="Zooma in">+</button><button data-z="out" aria-label="Zooma ut">−</button><button data-z="fit" aria-label="Visa hela kartan">⤢</button></div>
+    <div class="tip off"></div>`;
+  box.classList.add("mapbox");
+  const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
+  const gDots = svg.querySelector(".dots"), gPts = svg.querySelector(".pts"), gOver = svg.querySelector(".over");
+  const el = (tag, attrs, parent) => { const e=document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  // markers for tiny places, and points for cities
+  const dotEls = {}, ptEls = {};
+  for(const it of items){
+    if(it.dot && it.c) dotEls[it.id] = el("circle", {class:"dot", cx:it.c[0], cy:it.c[1], r:6, "data-i":it.id}, gDots);
+    if(it.x!=null) ptEls[it.id] = el("circle", {class:"pt", cx:it.x, cy:it.y, r:5, "data-i":it.id}, gPts);
+  }
+  // ---- view / zoom ----
+  let view = {x:0, y:0, w:W, h:H};
+  const unitsPerPx = () => { const r = svg.getBoundingClientRect(); return Math.max(view.w/(r.width||1), view.h/(r.height||1)); };
+  function apply(){
+    svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+    const u = unitsPerPx();
+    for(const c of gDots.children) c.setAttribute("r", 3.5*u);
+    for(const c of gPts.children) c.setAttribute("r", (c.classList.contains("hi")?8:5.5)*u);
+    for(const c of gOver.children){ if(c.dataset.r) c.setAttribute("r", c.dataset.r*u); if(c.classList.contains("lbl")) c.style.fontSize = (13*u)+"px"; }
+  }
+  function setView(x, y, w){
+    w = Math.max(W/14, Math.min(W*1.05, w)); const hh = w*H/W;
+    x = Math.max(-w*0.5, Math.min(W - w*0.5, x)); y = Math.max(-hh*0.5, Math.min(H - hh*0.5, y));
+    view = {x, y, w, h:hh}; apply();
+  }
+  function zoomAt(f, cx, cy){ // cx,cy in map units
+    const nw = Math.max(W/14, Math.min(W*1.05, view.w*f)), k = nw/view.w;
+    setView(cx - (cx-view.x)*k, cy - (cy-view.y)*k, nw);
+  }
+  const toMap = (clientX, clientY) => { const pt = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM().inverse()); return [pt.x, pt.y]; };
+  function fit(){ setView(0, 0, W); }
+  function zoomTo(bb, frac=0.3){
+    if(!bb) return fit();
+    const bw = Math.max(bb[2]-bb[0], (bb[3]-bb[1])*W/H, W*0.02);
+    if(bw > W*frac) return fit();
+    const w = Math.min(W, Math.max(W/5, bw/frac)), cx = (bb[0]+bb[2])/2, cy = (bb[1]+bb[3])/2;
+    setView(cx - w/2, cy - w*H/W/2, w);
+  }
+  box.querySelector(".zoom").onclick = e => {
+    const z = e.target.closest("button")?.dataset.z; if(!z) return;
+    if(z==="fit") fit(); else zoomAt(z==="in"?0.6:1/0.6, view.x+view.w/2, view.y+view.h/2);
+  };
+  svg.addEventListener("wheel", e => { e.preventDefault(); const [x,y]=toMap(e.clientX,e.clientY); zoomAt(e.deltaY>0?1.2:1/1.2, x, y); }, {passive:false});
+  // pointers: drag = pan, two fingers = pinch, short tap = tap
+  const ptrs = new Map(); let moved = false, pinch = null, tapCb = null;
+  svg.addEventListener("pointerdown", e => {
+    svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY});
+    if(ptrs.size===1) moved = false;
+    if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch = {d:Math.hypot(a.x-b.x,a.y-b.y), w:view.w}; moved = true; }
+  });
+  svg.addEventListener("pointermove", e => {
+    const p = ptrs.get(e.pointerId); if(!p) return;
+    const u = unitsPerPx();
+    if(ptrs.size===1){
+      if(!moved && Math.hypot(e.clientX-p.sx, e.clientY-p.sy) > 8) moved = true;
+      if(moved) setView(view.x - (e.clientX-p.x)*u, view.y - (e.clientY-p.y)*u, view.w);
+    } else if(ptrs.size===2 && pinch){
+      const [a,b] = [...ptrs.values()];
+      const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+      p.x = e.clientX; p.y = e.clientY;
+      const [a2,b2] = [...ptrs.values()];
+      const d = Math.hypot(a2.x-b2.x, a2.y-b2.y);
+      const [cx, cy] = toMap((a2.x+b2.x)/2, (a2.y+b2.y)/2);
+      zoomAt((pinch.w*pinch.d/d)/view.w, cx, cy);
+      const nmx=(a2.x+b2.x)/2, nmy=(a2.y+b2.y)/2, u2 = unitsPerPx();
+      setView(view.x - (nmx-mx)*u2, view.y - (nmy-my)*u2, view.w);
+      return;
+    }
+    p.x = e.clientX; p.y = e.clientY;
+  });
+  const end = e => {
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if(ptrs.size<2) pinch = null;
+    if(ptrs.size===0 && !moved && e.type==="pointerup" && tapCb){
+      const hit = resolve(e.clientX, e.clientY); tapCb(hit, e);
+    }
+  };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  function resolve(cx, cy){
+    const [x, y] = toMap(cx, cy), u = unitsPerPx();
+    const nearest = (lim) => {
+      let best = null, bd = lim;
+      for(const it of items){
+        const c = it.x!=null ? [it.x, it.y] : (it.dot && it.c ? it.c : null); if(!c) continue;
+        const d = Math.hypot(c[0]-x, c[1]-y); if(d < bd){ bd = d; best = it; }
+      }
+      return best;
+    };
+    if(topic.points) return nearest(24*u);
+    const t = document.elementFromPoint(cx, cy)?.closest?.("[data-p]");
+    const under = t && pieceItems[t.dataset.p] ? pieceItems[t.dataset.p][0] : null;
+    // a marker for a tiny place wins only when the finger is right on it, or nothing else is under the finger
+    return nearest(under ? 10*u : 24*u) || under;
+  }
+  // ---- styling helpers ----
+  const pieceEls = pid => svg.querySelectorAll(`[data-p="${CSS.escape(pid)}"]`);
+  function setCls(it, cls, on=true){
+    for(const p of (it.p||[])) for(const e of pieceEls(p)) e.classList.toggle(cls, on);
+    if(ptEls[it.id]) ptEls[it.id].classList.toggle(cls, on);
+    if(dotEls[it.id]) dotEls[it.id].classList.toggle(cls, on);
+    apply();
+  }
+  function clear(){
+    svg.querySelectorAll(".hi,.ok,.bad").forEach(e=>e.classList.remove("hi","ok","bad"));
+    gOver.innerHTML = ""; apply();
+  }
+  function ring(it, cls){ // pulsing ring around something small
+    const c = it.x!=null ? [it.x, it.y] : it.c; if(!c) return;
+    const r = el("circle", {class:"ring "+(cls||""), cx:c[0], cy:c[1], r:14, "data-r":14}, gOver); apply(); return r;
+  }
+  function label(x, y, text){ const t = el("text", {class:"lbl", x, y:y-10*unitsPerPx()}, gOver); t.textContent = text; apply(); }
+  function capDot(it){ if(it.cap && it.cap.x!=null){ el("circle", {class:"cap", cx:it.cap.x, cy:it.cap.y, r:5, "data-r":5}, gOver); apply(); } }
+  function levels(keyFn){
+    const pieceLv = {};
+    for(const it of items){
+      const l = level(keyFn(it));
+      for(const p of (it.p||[])) if(pieceItems[p][0]===it) pieceLv[p] = l;
+      if(ptEls[it.id]){ ptEls[it.id].setAttribute("class", "pt"+(l?" lv"+l:"")); }
+      if(dotEls[it.id]) dotEls[it.id].setAttribute("class", "dot"+(l?" lv"+l:""));
+    }
+    for(const [p,l] of Object.entries(pieceLv)) for(const e of pieceEls(p)){ for(let i=1;i<=5;i++) e.classList.remove("lv"+i); if(l) e.classList.add("lv"+l); }
+  }
+  let tipTimer;
+  function showTip(text){ tip.textContent = text; tip.classList.remove("off"); clearTimeout(tipTimer); tipTimer = setTimeout(()=>tip.classList.add("off"), 2200); }
+  // size the box: keep the map's shape but never taller than ~58% of the screen
+  const ratio = H/W;
+  if(opt.fill){
+    // as tall as the map needs, but never more than the space between question and answers
+    const fitBox = () => { const p = box.parentElement; if(!p) return; box.style.height = Math.max(100, Math.min(p.clientHeight, p.clientWidth*H/W)) + "px"; apply(); };
+    try{ new ResizeObserver(fitBox).observe(box.parentElement); }catch(e){}
+    requestAnimationFrame(fitBox);
+  } else box.style.height = `min(${(ratio*100).toFixed(2)}vw, ${ratio*Math.min(680-32, window.innerWidth-32)}px, 58vh)`;
+  requestAnimationFrame(apply);
+  window.addEventListener("resize", apply);
+  try{ new ResizeObserver(()=>apply()).observe(box); }catch(e){}
+  return {svg, items, setCls, clear, ring, label, capDot, levels, showTip, zoomTo, fit, onTap(fn){ tapCb = fn; }, resolve};
+}
+
+/* ---------- LOOK & FEEL ---------- */
+const CAT_COL = {sverige:["#1d6fd8","#1557ad"], conts:["#22a35a","#187a42"], varlden:["#0aa2c0","#07788f"]};
+const CONT_COL = {europa:["#6d5dfc","#4f40d6"], asien:["#f0563d","#c43d27"], afrika:["#f29b0b","#c27a00"],
+  nordamerika:["#0e9bd8","#0a76a6"], sydamerika:["#18a34a","#127a37"], oceanien:["#e8478f","#bd2f6f"]};
+const MODE_COL = [["#8b5cf6","#6d3fd9"], ["#f97316","#cf5a0b"], ["#0ea5a4","#0b7c7b"]];
+const colOf = mapId => mapId==="sverige" ? CAT_COL.sverige : mapId==="varlden" ? CAT_COL.varlden : CONT_COL[mapId];
+const cvars = c => `--c:${c[0]};--d:${c[1]}`;
+const medal = f => f>=1 ? "🏆" : f>=.7 ? "🥇" : f>=.4 ? "🥈" : f>=.15 ? "🥉" : "";
+const rand = a => a[Math.floor(Math.random()*a.length)];
+
+// Globi, the little globe who cheers you on
+function mascot(mood="happy", size=64, cls=""){
+  const mouth = {
+    happy:`<path d="M36 61 Q50 74 64 61" fill="none" stroke="#1b2a3a" stroke-width="4" stroke-linecap="round"/>`,
+    wow:`<ellipse cx="50" cy="65" rx="8" ry="9" fill="#1b2a3a"/><ellipse cx="50" cy="69" rx="5" ry="3.5" fill="#ff7b8a"/>`,
+    sad:`<path d="M38 69 Q50 59 62 69" fill="none" stroke="#1b2a3a" stroke-width="4" stroke-linecap="round"/>`,
+    think:`<path d="M40 66 L60 63" fill="none" stroke="#1b2a3a" stroke-width="4" stroke-linecap="round"/>`,
+  }[mood];
+  const eyes = mood==="wow"
+    ? `<circle cx="37" cy="44" r="8" fill="#fff"/><circle cx="63" cy="44" r="8" fill="#fff"/><circle cx="37" cy="44" r="4.5" fill="#1b2a3a"/><circle cx="63" cy="44" r="4.5" fill="#1b2a3a"/>`
+    : `<ellipse cx="37" cy="45" rx="7" ry="8" fill="#fff"/><ellipse cx="63" cy="45" rx="7" ry="8" fill="#fff"/><circle cx="${mood==="think"?39:38}" cy="${mood==="think"?42:46}" r="4" fill="#1b2a3a"/><circle cx="${mood==="think"?65:64}" cy="${mood==="think"?42:46}" r="4" fill="#1b2a3a"/>`;
+  return `<svg class="mascot ${cls}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="50" cy="96" rx="26" ry="4" fill="rgba(0,0,0,.12)"/>
+    <circle cx="50" cy="50" r="43" fill="#3aa0f0"/>
+    <path d="M18 34 Q26 18 42 16 Q48 24 40 30 Q30 30 30 40 Q22 44 18 34Z M58 12 Q78 16 86 34 Q76 36 72 30 Q64 30 62 22 Q56 20 58 12Z M70 70 Q80 64 88 58 Q86 74 72 84 Q66 78 70 70Z M14 58 Q22 60 24 70 Q20 76 16 72Z" fill="#62c46f"/>
+    <circle cx="50" cy="50" r="43" fill="none" stroke="#1f6fb8" stroke-width="4"/>
+    <circle cx="27" cy="57" r="6" fill="#ff8fa3" opacity=".6"/><circle cx="73" cy="57" r="6" fill="#ff8fa3" opacity=".6"/>
+    ${eyes}${mouth}</svg>`;
+}
+// small sounds made in the browser (no files)
+let actx = null;
+function sound(kind){
+  if(!state.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = {ok:[660,990], bad:[330,247], win:[523,659,784,1047]}[kind];
+    notes.forEach((f,i)=>{
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i*0.11;
+      o.type = kind==="bad" ? "triangle" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.16);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.18);
+    });
+  }catch(e){}
+}
+function confetti(){
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["#ff8a00","#1d6fd8","#22a35a","#e8478f","#ffc928","#8b5cf6"];
+  for(let i=0;i<60;i++){
+    const c = document.createElement("i");
+    c.style.left = Math.random()*100+"%"; c.style.background = rand(cols);
+    c.style.animationDuration = (2+Math.random()*1.8)+"s"; c.style.animationDelay = (Math.random()*0.6)+"s";
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    box.appendChild(c);
+  }
+  document.body.appendChild(box); setTimeout(()=>box.remove(), 4500);
+}
+
+/* ---------- HOME ---------- */
+function show(id){ ["home","topic","prof","quiz","result"].forEach(x=>$("#"+x).classList.toggle("hidden", x!==id)); hideSheet();
+  document.body.classList.toggle("quizmode", id==="quiz"); fitQuiz(); window.scrollTo(0,0); }
+function fitQuiz(){
+  const q = $("#quiz"); if(!q) return;
+  if(!document.body.classList.contains("quizmode")){ q.style.height = ""; return; }
+  const vv = window.visualViewport;
+  q.style.height = Math.round(vv ? vv.height : window.innerHeight) + "px";
+  if(vv && vv.offsetTop) window.scrollTo(0, 0);
+}
+if(window.visualViewport){ visualViewport.addEventListener("resize", fitQuiz); }
+window.addEventListener("resize", fitQuiz);
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+function mapKnown(mapId){
+  let k=0, n=0; for(const t of topicsFor(mapId)){ k += known(mapId, t.id); n += COUNTS[mapId][t.id]; } return [k,n];
+}
+function soundBtn(){ return `<button class="iconbtn" id="soundBtn" aria-label="${state.sound?"Stäng av ljud":"Sätt på ljud"}">${state.sound?"🔊":"🔇"}</button>`; }
+function bindSound(){ const b=$("#soundBtn"); if(b) b.onclick=()=>{ state.sound=!state.sound; save(); b.outerHTML=soundBtn(); bindSound(); if(state.sound) sound("ok"); }; }
+function renderHome(){
+  show("home");
+  const contK = CONTS.reduce((a,c)=>{ const [k,n]=mapKnown(c.id); return [a[0]+k, a[1]+n]; }, [0,0]);
+  const card = (id, em, title, sub, kn) => `<button class="cat" style="${cvars(CAT_COL[id])}" data-go="${id}"><span class="em">${em}</span><span style="flex:1">
+      <b>${title}</b><small>${sub}</small><div class="minibar"><i style="width:${pct(kn[0],kn[1])}%"></i></div></span><span class="medal">${medal(kn[1]?kn[0]/kn[1]:0)}</span></button>`;
+  const hi = session ? `Hej ${esc(session.name)}!` : "Hej!";
+  $("#home").innerHTML = `${whoHtml()}
+    <div class="homehead"><h1>Geografi</h1>${soundBtn()}</div>
+    <div class="hello">${mascot("happy", 74, "bounce")}<div class="bubble">${hi} Vad vill du öva på idag?</div></div>
+    ${PREVIEW?`<p class="preview-note">Testversion – framstegen sparas bara i den här webbläsaren.</p>`:""}
+    <div class="big-cats">
+      ${card("sverige","🇸🇪","Sverige","Landskap, städer och sjöar", mapKnown("sverige"))}
+      ${card("conts","🌍","Världsdelar","Länder, huvudstäder och hav", contK)}
+      ${card("varlden","🌐","Världskartan","Kontinenter och världshav", mapKnown("varlden"))}
+    </div>
+    <footer>Kartdata: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> och Lantmäteriet (via <a href="https://github.com/perliedman/svenska-landskap" target="_blank" rel="noopener">svenska-landskap</a>).</footer>`;
+  bindWho(); bindSound();
+  $("#home").querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    const g = b.dataset.go; if(g==="conts") renderConts(); else renderMapHome(g);
+  });
+}
+function renderConts(){
+  show("home");
+  $("#home").innerHTML = `<div class="top"><button class="x" id="cback" aria-label="Tillbaka">‹</button><h2>Världsdelar</h2></div>
+    <div class="hello">${mascot("wow", 56)}<div class="bubble">Vilken världsdel vill du resa till?</div></div>
+    <div class="conts">${CONTS.map(c=>{ const [k,n]=mapKnown(c.id); return `<button class="cont" style="${cvars(CONT_COL[c.id])}" data-c="${c.id}"><span class="medal">${medal(n?k/n:0)}</span><span class="em">${c.em}</span><b>${c.name}</b>
+      <small>${COUNTS[c.id].lander} länder</small><div class="minibar"><i style="width:${pct(k,n)}%"></i></div></button>`; }).join("")}</div>`;
+  $("#cback").onclick = renderHome;
+  $("#home").querySelectorAll("[data-c]").forEach(b => b.onclick = () => renderMapHome(b.dataset.c));
+}
+// a map's own page: choose what to practise
+async function renderMapHome(mapId, topicId){
+  const topics = topicsFor(mapId);
+  const tId = topicId || state["topic:"+mapId] || topics[0].id;
+  const topic = topics.find(t=>t.id===tId) || topics[0];
+  state["topic:"+mapId] = topic.id; save();
+  show("topic");
+  const el = $("#topic"), col = colOf(mapId);
+  const back = () => CONTS.some(c=>c.id===mapId) ? renderConts() : renderHome();
+  el.innerHTML = `<div class="top"><button class="x" id="tback" aria-label="Tillbaka">‹</button><h2>${mapName(mapId)}</h2></div><p class="msg">Laddar kartan…</p>`;
+  $("#tback").onclick = back;
+  let data; try{ data = await getMap(mapId); }catch(e){ el.querySelector(".msg").textContent = "Kartan kunde inte laddas. Är du ansluten till internet?"; return; }
+  const items = itemsFor(data, topic);
+  const k = items.filter(i => level(pkey(mapId, topic.id, i.id))>=3).length;
+  const modes = topic.cap ? [
+      ["capMC","🤔","Gissa","Välj svar"],
+      ["capFind","👆","Hitta","Tryck på kartan"],
+      ["capType","✏️","Skriv","Skriv svaret"],
+    ] : [
+      ["mark","🤔","Gissa","Välj svar"],
+      ["find","👆","Hitta","Tryck på kartan"],
+      ["type","✏️","Skriv","Skriv svaret"],
+    ];
+  const f = items.length ? k/items.length : 0;
+  const cheer = k===0 ? "Börja öva så fylls kartan med färg!" : f>=1 ? "Du kan allihop – fantastiskt!" : f>=.7 ? "Snart kan du allt!" : "Bra, fortsätt så!";
+  el.innerHTML = `<div class="top"><button class="x" id="tback" aria-label="Tillbaka">‹</button><h2>${mapName(mapId)}</h2></div>
+    <div class="tabs" style="${cvars(col)}">${topics.map(t=>`<button class="tab${t.id===topic.id?" on":""}" data-t="${t.id}"><span class="te">${t.em}</span>${t.name}</button>`).join("")}</div>
+    ${topic.id==="stader" ? `<div class="chips" style="margin:-4px 0 14px"><button class="chip${state.tier===1?" on":""}" data-tier="1">Viktiga städer</button><button class="chip${state.tier===2?" on":""}" data-tier="2">Alla städer</button></div>` : ""}
+    <div class="card progress"><span class="medal">${medal(f)||"🌱"}</span><div style="flex:1"><b>Du kan ${k} av ${items.length}</b>
+      <div class="pbar"><i style="width:${pct(k,items.length)}%"></i></div><div class="small" style="margin-top:4px">${cheer}</div></div></div>
+    <div class="modes">${modes.map(([m,ic,t,s],i)=>`<button class="mode" style="${cvars(MODE_COL[i])}" data-m="${m}"><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></button>`).join("")}</div>
+    <div class="row" style="margin:0 2px 18px"><span class="label" style="margin:0">Antal frågor</span>
+      <div class="chips">${[5,10,20,0].map(n=>`<button class="chip${state.count===n?" on":""}" data-n="${n}">${n||"Alla"}</button>`).join("")}</div></div>
+    <div class="explore-h"><b>🔎 Utforska kartan</b><span class="small">Tryck för att se namnet</span></div>
+    <div id="tMap"></div>
+    <div class="legend"><span><i style="background:var(--land)"></i>Inte övat</span><span><i style="background:#ffc9c0"></i>Svårt</span><span><i style="background:#ffd98a"></i>På gång</span><span><i style="background:#9edb9f"></i>Kan</span></div>`;
+  $("#tback").onclick = back;
+  el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => renderMapHome(mapId, b.dataset.t));
+  el.querySelectorAll("[data-tier]").forEach(b => b.onclick = () => { state.tier = +b.dataset.tier; save(); renderMapHome(mapId, topic.id); });
+  el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { state.count = +b.dataset.n; save(); renderMapHome(mapId, topic.id); });
+  el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => startQuiz(mapId, topic, b.dataset.m));
+  const mv = makeMap($("#tMap"), data, topic);
+  mv.levels(it => pkey(mapId, topic.id, it.id));
+  mv.onTap(it => {
+    mv.clear();
+    if(!it) return;
+    mv.setCls(it, "hi");
+    let t = it.name;
+    if(topic.cap){ t = `${it.name} – ${it.cap.name}`; mv.capDot(it); }
+    const parent = !topic.cap && it.p && mv.items.find(o => o!==it && it.p.every(p=>o.p.includes(p)) && o.p.length>it.p.length);
+    if(parent) t += ` (del av ${parent.name})`;
+    mv.showTip(t);
+    clearTimeout(mv._t); mv._t = setTimeout(()=>mv.clear(), 2200);
+  });
+}
+
+/* ---------- QUIZ ---------- */
+let Q = null;
+const PRAISE = ["Rätt! 🎉","Snyggt! ⭐","Grymt! 🚀","Helt rätt! 👏","Superbra! 🌟","Du kan det här! 💪","Perfekt! ✨"];
+const OOPS = ["Nästan!","Inte riktigt…","Oj, den var svår!","Ingen fara!"];
+function pickWeighted(items, keyFn, n){
+  const pool = items.map(it => { const p = prog[keyFn(it)]; const l = p?.l||0;
+    let w = (6-l)**2; if(!p) w += 6; return {it, w: w*(0.6+Math.random()*0.8)}; });
+  pool.sort((a,b)=>b.w-a.w);
+  const out = pool.slice(0, n).map(x=>x.it);
+  for(let i=out.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [out[i],out[j]]=[out[j],out[i]]; }
+  return out;
+}
+const center = it => it.x!=null ? [it.x,it.y] : it.c || [0,0];
+function distractors(it, items, n=3){
+  const others = items.filter(o => o.id!==it.id);
+  const [x,y] = center(it);
+  const near = others.slice().sort((a,b)=>{ const [ax,ay]=center(a),[bx,by]=center(b); return Math.hypot(ax-x,ay-y)-Math.hypot(bx-x,by-y); }).slice(0,6);
+  const pick = [];
+  while(pick.length<2 && near.length){ pick.push(near.splice(Math.floor(Math.random()*near.length),1)[0]); }
+  const rest = others.filter(o=>!pick.includes(o));
+  while(pick.length<n && rest.length){ pick.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]); }
+  return pick;
+}
+async function startQuiz(mapId, topic, mode, only){
+  const data = await getMap(mapId);
+  const items = itemsFor(data, topic);
+  const keyFn = it => pkey(mapId, topic.id, it.id);
+  const n = only ? only.length : (state.count || items.length);
+  const list = only ? only.slice().sort(()=>Math.random()-.5) : pickWeighted(items, keyFn, Math.min(n, items.length));
+  if(Q) clearTimeout(Q.auto);
+  Q = {mapId, topic, mode, data, items, keyFn, list, i:0, right:0, missed:[], streak:0, best:0};
+  show("quiz");
+  $("#streak").textContent = "";
+  Q.mv = makeMap($("#qMap"), data, topic, {fill:true});
+  Q.mv.onTap(onMapTap);
+  next();
+}
+$("#quit").onclick = () => { const q=Q; clearTimeout(q.auto); Q=null; hideSheet(); renderMapHome(q.mapId, q.topic.id); };
+function setTexts(q, h){ $("#qText").innerHTML = q; $("#qHint").innerHTML = h||""; }
+function hideSheet(){ const s=$("#sheet"); if(s){ s.classList.remove("show"); } }
+function next(){
+  hideSheet();
+  if(Q.i >= Q.list.length) return finish();
+  const it = Q.cur = Q.list[Q.i]; Q.answered = false; Q.joker = false;
+  $("#barFill").style.width = (100*Q.i/Q.list.length)+"%";
+  $("#count").textContent = `${Q.i+1}/${Q.list.length}`;
+  $("#answerArea").innerHTML = "";
+  const mv = Q.mv; mv.clear();
+  const m = Q.mode, t = Q.topic;
+  if(m==="find" || m==="capFind"){
+    if(Q.i===0 || Q.lastWrong) mv.fit();
+    setTexts(m==="find" ? `Var ligger <span class="nw"><span class="nm">${esc(it.name)}</span>?</span>` : `<span class="nm">${esc(it.cap.name)}</span> är huvudstad i vilket land?`,
+      "👆 Tryck på kartan");
+    return;
+  }
+  // the item is shown on the map
+  mv.setCls(it, "hi");
+  if(it.dot || it.x!=null) mv.ring(it);
+  if(it.x!=null) mv.fit(); else mv.zoomTo(it.bb, 0.22);
+  if(m==="mark" || m==="capMC"){
+    setTexts(m==="mark" ? t.ask : `Vad är huvudstaden i <span class="nw"><span class="nm">${esc(it.name)}</span>?</span>`, "Det orangea på kartan");
+    if(m==="capMC") $("#qHint").textContent = "";
+    const opts = [it, ...distractors(it, Q.items)].sort(()=>Math.random()-.5);
+    const nameOf = o => m==="capMC" ? o.cap.name : o.name;
+    $("#answerArea").innerHTML = `<div class="opts">${opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${esc(nameOf(o))}</button>`).join("")}</div>
+      <button class="joker" id="joker">💡 Ta bort två fel</button>`;
+    $("#answerArea").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if(Q.answered) return;
+      const ok = b.dataset.id===it.id;
+      $("#answerArea").querySelectorAll(".opt").forEach(x => { x.disabled = true; if(x.dataset.id===it.id) x.classList.add("ok"); });
+      if(!ok) b.classList.add("bad");
+      $("#joker").disabled = true;
+      answered(ok);
+    });
+    $("#joker").onclick = () => {
+      if(Q.answered || Q.joker) return; Q.joker = true; $("#joker").disabled = true;
+      const wrong = [...$("#answerArea").querySelectorAll(".opt")].filter(b=>b.dataset.id!==it.id).sort(()=>Math.random()-.5).slice(0,2);
+      wrong.forEach(b => { b.disabled = true; b.classList.add("gone"); });
+    };
+  } else { // type
+    setTexts(m==="type" ? `Vad heter ${t.what}?`
+      : `Skriv huvudstaden i <span class="nm">${esc(it.name)}</span>`, m==="type" ? "Det orangea på kartan" : "");
+    $("#answerArea").innerHTML = `<form class="typerow" id="tForm" autocomplete="off"><input class="answer" id="tIn" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Skriv här…">
+      <button class="btn inline" type="submit">OK</button></form>
+      <button class="joker giveup" id="tHint">💡 Visa första bokstaven</button>
+      <button class="linkbtn giveup" id="tGive">Jag vet inte – visa svaret</button>`;
+    const inp = $("#tIn");
+    const target = m==="type" ? it : {name:it.cap.name, alt:it.cap.alt};
+    $("#tForm").onsubmit = e => {
+      e.preventDefault(); if(Q.answered) return;
+      const v = inp.value.trim(); if(!v) return;
+      const r = check(v, target);
+      inp.classList.add(r ? "ok" : "bad"); inp.readOnly = true;
+      answered(!!r, r==="close" ? `Nästan rätt stavat! Det heter <b>${esc(target.name)}</b>.` : r==="spell" ? `Det stavas <b>${esc(target.name)}</b>.` : null);
+    };
+    $("#tHint").onclick = () => {
+      if(Q.answered) return; Q.joker = true; $("#tHint").disabled = true;
+      const first = [...target.name][0];
+      if(!inp.value.toLowerCase().startsWith(first.toLowerCase())) inp.value = first + inp.value;
+      $("#qHint").innerHTML = `Det börjar på <b>${esc(first)}</b> och har ${[...target.name].length} tecken.`;
+      inp.focus();
+    };
+    $("#tGive").onclick = () => { if(Q.answered) return; inp.readOnly = true; answered(false); };
+    setTimeout(()=>inp.focus({preventScroll:true}), 60);
+  }
+}
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+function lev(a, b){
+  const d = Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+function check(v, target){
+  const all = [target.name, ...(target.alt||[])];
+  const low = v.trim().toLowerCase().replace(/\s+/g," ");
+  if(all.some(n => n.toLowerCase()===low)) return true;
+  const u = norm(v), names = all.map(norm);
+  if(names.includes(u)) return "spell";
+  // "-sjön" can be left out: "Victoria" for Victoriasjön
+  if(names.some(n => n.endsWith("sjon") && n.slice(0,-4)===u)) return true;
+  for(const n of names){ const lim = n.length>=9 ? 2 : n.length>=5 ? 1 : 0; if(lev(u, n) <= lim) return "close"; }
+  return false;
+}
+function onMapTap(hit){
+  if(!Q || Q.answered) return;
+  if(Q.mode!=="find" && Q.mode!=="capFind") return;
+  const it = Q.cur, mv = Q.mv;
+  if(!hit){ mv.showTip("Tryck på "+(Q.topic.points?"en prick":"ett område")+" 👆"); return; }
+  // tapping part of the right thing counts too (e.g. the Adriatic Sea when asked for the Mediterranean)
+  const ok = hit.id===it.id || (!!hit.p && !!it.p && hit.p.every(p => it.p.includes(p)));
+  if(!ok){ mv.setCls(hit, "bad"); if(hit.dot||hit.x!=null) mv.ring(hit, "bad"); }
+  mv.setCls(it, "ok"); if(it.dot || it.x!=null || !ok) mv.ring(it, "ok");
+  if(!ok) mv.zoomTo(it.bb || [it.x-1,it.y-1,it.x+1,it.y+1], 0.3);
+  answered(ok, ok ? null : `Du tryckte på ${esc(hit.name)}.`);
+}
+function answered(ok, extra){
+  Q.answered = true;
+  const it = Q.cur, m = Q.mode, cap = m.startsWith("cap");
+  mark(Q.keyFn(it), ok, Q.joker);
+  if(ok){ Q.right++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else { Q.missed.push(it); Q.streak = 0; }
+  Q.lastWrong = !ok;
+  const st = $("#streak");
+  st.textContent = Q.streak>=2 ? `🔥${Q.streak}` : "";
+  if(Q.streak>=2){ st.classList.add("pop"); setTimeout(()=>st.classList.remove("pop"), 250); }
+  sound(ok ? "ok" : "bad");
+  if(!ok) try{ navigator.vibrate && navigator.vibrate(120); }catch(e){}
+  if(m!=="find" && m!=="capFind" && ok){ Q.mv.setCls(it, "hi", false); Q.mv.setCls(it, "ok"); }
+  if(cap) Q.mv.capDot(it);
+  const answer = cap ? `${esc(it.cap.name)} är huvudstad i ${esc(it.name)}.` : `Det är <b>${esc(it.name)}</b>.`;
+  let note = cap && it.cap.note ? it.cap.note : (!cap && it.landsdel ? `${it.name} ligger i ${it.landsdel}.` : "");
+  let title = ok ? rand(PRAISE) : rand(OOPS);
+  if(ok && [3,5,10,15,20].includes(Q.streak)) title = `${Q.streak} rätt i rad! 🔥`;
+  const desc = ok ? (extra || (cap ? answer : "")) : `${extra?extra+" ":""}${answer}`;
+  const last = Q.i+1 >= Q.list.length;
+  const s = $("#sheet");
+  s.className = "sheet " + (ok ? "good" : "wrong");
+  s.innerHTML = `<div class="in"><div class="head">${mascot(ok ? (Q.streak>=3?"wow":"happy") : "sad", 56, ok?"jump":"shake")}
+      <div><div class="t">${title}</div>${desc?`<div class="d">${desc}</div>`:""}</div></div>
+      ${note?`<span class="note">${esc(note)}</span>`:""}
+      <button class="btn ${ok?"okb":"badb"}" id="nextBtn">${last?"Se resultatet 🏁":"Nästa ➜"}</button></div>`;
+  requestAnimationFrame(()=>s.classList.add("show"));
+  const myQ = Q, myI = Q.i;
+  const go = () => { if(Q!==myQ || Q.i!==myI) return; clearTimeout(Q.auto); Q.i++; next(); };
+  $("#nextBtn").onclick = go;
+  if(ok && !extra && !note) Q.auto = setTimeout(go, 1400);
+  else $("#nextBtn").focus({preventScroll:true});
+}
+function finish(){
+  clearTimeout(Q.auto);
+  const q = Q; Q = null;
+  show("result");
+  const n = q.list.length, p = q.right/n;
+  const stars = p>=0.9 ? 3 : p>=0.7 ? 2 : p>=0.4 ? 1 : 0;
+  const msg = p===1 ? "Alla rätt! Du är en geografistjärna!" : stars===3 ? "Fantastiskt bra!" : stars===2 ? "Mycket bra jobbat!" : stars===1 ? "Bra kämpat – öva lite till!" : "Övning ger färdighet – försök igen!";
+  const nameOf = it => q.mode.startsWith("cap") ? `${it.name} – ${it.cap.name}` : it.name;
+  $("#result").innerHTML = `<div class="card result">
+      ${mascot(stars>=2?"wow":stars===1?"happy":"think", 96, "bounce")}
+      <div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?"":"off"}" style="animation-delay:${i*0.15}s">⭐</span>`).join("")}</div>
+      <p class="res-big">${q.right} av ${n} rätt</p>
+      <p class="sub" style="margin:4px 0 0">${msg}${q.best>=3?` Bästa svit: 🔥${q.best}`:""}</p>
+      ${q.missed.length?`<p class="label" style="margin:16px 0 0">Dessa kan du öva mer på:</p><div class="missed">${q.missed.map(it=>`<span>${esc(nameOf(it))}</span>`).join("")}</div>`:""}</div>
+    ${q.missed.length?`<button class="btn" id="rMiss">Öva på de ${q.missed.length} du missade</button>`:""}
+    <button class="btn${q.missed.length?" ghost":""}" id="rAgain">Kör igen 🔁</button>
+    <button class="btn ghost" id="rBack">Tillbaka</button>`;
+  if(stars>=2){ sound("win"); confetti(); }
+  if(q.missed.length) $("#rMiss").onclick = () => startQuiz(q.mapId, q.topic, q.mode, q.missed);
+  $("#rAgain").onclick = () => startQuiz(q.mapId, q.topic, q.mode);
+  $("#rBack").onclick = () => renderMapHome(q.mapId, q.topic.id);
+  syncNow();
+}
+document.addEventListener("keydown", e => {
+  if(e.key==="Enter" && Q && Q.answered && $("#nextBtn")){ e.preventDefault(); $("#nextBtn").click(); }
+});
+
+/* ---------- PROFILES & SYNC ---------- */
+const COLORS=["#0f6e8c","#c8102e","#0f766e","#9333ea","#d97706","#be185d","#4d7c0f","#2563eb"];
+const colorFor = name => COLORS[[...name].reduce((a,c)=>a+c.codePointAt(0),0)%COLORS.length];
+let syncStatus = "";
+async function api(method, path, body, opts={}){
+  try{
+    const headers={"content-type":"application/json"};
+    if(opts.auth && session) headers.authorization="Bearer "+session.token;
+    const r=await fetch("/api/"+path,{method,headers,body:body?JSON.stringify(body):undefined,keepalive:!!opts.keepalive,cache:"no-store"});
+    let data={}; try{ data=await r.json(); }catch(e){}
+    if(!r.ok && !data.error) data.error = r.status===404 ? "Servern för profiler hittades inte." : "Något gick fel ("+r.status+").";
+    return {ok:r.ok, status:r.status, data};
+  }catch(e){ return {ok:false, status:0, data:{error:"Ingen kontakt med servern. Är du ansluten till internet?"}}; }
+}
+function mergeProg(a={}, b={}){
+  const out={...a};
+  for(const [k,v] of Object.entries(b)){ const o=out[k];
+    if(!o || (v.t||0)>(o.t||0) || (!v.t && !o.t && (v.s||0)>(o.s||0))) out[k]=v; }
+  return out;
+}
+let syncTimer=null, syncing=false;
+function scheduleSync(){ if(!session) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncNow(), 4000); }
+async function syncNow(keepalive){
+  if(!session || syncing) return;
+  syncing=true; clearTimeout(syncTimer);
+  const r=await api("PUT","progress",{progress:prog},{auth:true,keepalive});
+  syncing=false;
+  if(r.ok){ prog=mergeProg(r.data.progress||{}, prog); save(); syncStatus="synkat"; }
+  else if(r.status===401){ syncStatus=""; session=null; store.set("geo-session",null); showProfiles("Du har loggats ut. Logga in igen."); return; }
+  else syncStatus="sparas på enheten";
+  const w=$("#who"); if(w && !$("#home").classList.contains("hidden")){ w.outerHTML=whoHtml(); bindWho(); }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") syncNow(true); });
+window.addEventListener("online",()=>syncNow());
+
+function whoHtml(){
+  if(PREVIEW) return `<div class="who" id="who"><span>Testläge</span></div>`;
+  return session ? `<div class="who" id="who"><span>Övar: <b>${esc(session.name)}</b>${syncStatus?` · ${syncStatus}`:""}</span><button id="switchProf">Byt profil</button></div>`
+    : `<div class="who" id="who"><span>Övar utan profil – sparas bara på den här enheten</span><button id="switchProf">Logga in</button></div>`;
+}
+function bindWho(){ const b=$("#switchProf"); if(b) b.onclick=logout; }
+async function logout(){
+  if(session){ await syncNow(true); }
+  session=null; store.set("geo-session",null); prog=store.get(progKey(),{});
+  showProfiles();
+}
+function useProfile(profile, token, serverProg){
+  session={token, id:profile.id, name:profile.name}; store.set("geo-session",session);
+  prog=mergeProg(store.get(progKey(),{}), serverProg||{}); save();
+  syncStatus=""; renderHome(); syncNow();
+}
+function useGuest(){ session=null; store.set("geo-session",null); prog=store.get(progKey(),{}); renderHome(); }
+
+async function showProfiles(note){
+  show("prof"); const el=$("#prof");
+  el.innerHTML=`<div class="hello">${mascot("happy",64,"bounce")}<h1>Vem övar?</h1></div><p class="sub">${note?esc(note):"Välj din profil."}</p><p class="msg">Hämtar profiler…</p>`;
+  const r=await api("GET","profiles");
+  if(!r.ok){
+    el.innerHTML=`<div class="hello">${mascot("happy",64,"bounce")}<h1>Vem övar?</h1></div><p class="msg err">${esc(r.data.error)}</p>
+      <button class="btn" id="pRetry">Försök igen</button><button class="btn ghost" id="pGuest">Öva utan profil</button>`;
+    $("#pRetry").onclick=()=>showProfiles(note); $("#pGuest").onclick=useGuest; return;
+  }
+  const list=r.data.profiles||[];
+  el.innerHTML=`<div class="hello">${mascot("happy",64,"bounce")}<h1>Vem övar?</h1></div><p class="sub">${note?esc(note):list.length?"Välj din profil och skriv din PIN-kod.":"Det finns inga profiler än. Skapa den första!"}</p>
+    <div class="plist">${list.map(p=>`<button class="pbtn" data-id="${esc(p.id)}"><span class="av" style="background:${colorFor(p.name)}">${esc([...p.name][0].toUpperCase())}</span>${esc(p.name)}</button>`).join("")}
+      <button class="pbtn add" id="pNew"><span class="av">+</span>Ny profil</button></div>
+    <div class="links"><button class="linkbtn" id="pManage">Hantera profiler</button><button class="linkbtn" id="pGuest">Öva utan profil</button></div>`;
+  el.querySelectorAll(".pbtn[data-id]").forEach(b=>b.onclick=()=>pinView(list.find(p=>p.id===b.dataset.id)));
+  $("#pNew").onclick=newProfileView; $("#pManage").onclick=manageView; $("#pGuest").onclick=useGuest;
+}
+function pinView(p){
+  const el=$("#prof");
+  el.innerHTML=`<div class="top"><button class="x" id="pBack" aria-label="Tillbaka">‹</button><div style="flex:1"></div></div>
+    <div style="text-align:center"><div class="pbtn" style="border:0;background:none;cursor:default"><span class="av" style="background:${colorFor(p.name)}">${esc([...p.name][0].toUpperCase())}</span>${esc(p.name)}</div>
+    <p class="sub" style="margin:0">Skriv din fyrsiffriga PIN-kod</p></div>
+    <input class="pinbox" id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN-kod">
+    <p class="msg" id="pinMsg"></p>`;
+  const inp=$("#pinIn"); $("#pBack").onclick=()=>showProfiles();
+  let busy=false;
+  inp.oninput=async()=>{
+    inp.value=inp.value.replace(/\D/g,"").slice(0,4);
+    if(inp.value.length<4 || busy) return;
+    busy=true; $("#pinMsg").className="msg"; $("#pinMsg").textContent="Loggar in…";
+    const r=await api("POST","login",{id:p.id,pin:inp.value}); busy=false;
+    if(r.ok){
+      session={token:r.data.token,id:p.id,name:p.name};
+      const pr=await api("GET","progress",null,{auth:true});
+      useProfile(r.data.profile, r.data.token, pr.ok?pr.data.progress:{});
+    } else { $("#pinMsg").className="msg err"; $("#pinMsg").textContent=r.data.error; inp.value=""; inp.focus(); }
+  };
+  setTimeout(()=>inp.focus(),50);
+}
+function newProfileView(){
+  const el=$("#prof"), guestProg=store.get("geo-progress",{}), hasGuest=Object.keys(guestProg).length>0;
+  el.innerHTML=`<div class="top"><button class="x" id="pBack" aria-label="Tillbaka">‹</button><div style="flex:1"></div></div>
+    <h1>Ny profil</h1><p class="sub">Bara den som kan huvudlösenordet kan skapa profiler.</p>
+    <form id="npForm" autocomplete="off">
+      <label class="field"><span>Namn</span><input id="npName" maxlength="20" required></label>
+      <label class="field"><span>PIN-kod (fyra siffror)</span><input id="npPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+      <label class="field"><span>Upprepa PIN-koden</span><input id="npPin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+      <label class="field"><span>Huvudlösenord</span><input id="npMaster" type="password" autocomplete="off" required></label>
+      ${hasGuest?`<label class="check"><input type="checkbox" id="npImport"><span>Ta med framstegen som redan finns på den här enheten (från övning utan profil)</span></label>`:""}
+      <p class="msg" id="npMsg"></p>
+      <button class="btn" type="submit">Skapa profil</button>
+    </form>`;
+  $("#pBack").onclick=()=>showProfiles();
+  $("#npForm").onsubmit=async e=>{
+    e.preventDefault(); const m=$("#npMsg"); m.className="msg err";
+    const name=$("#npName").value.trim(), pin=$("#npPin").value, pin2=$("#npPin2").value;
+    if(!name) return m.textContent="Skriv ett namn.";
+    if(!/^\d{4}$/.test(pin)) return m.textContent="PIN-koden ska vara fyra siffror.";
+    if(pin!==pin2) return m.textContent="PIN-koderna är inte likadana.";
+    m.className="msg"; m.textContent="Skapar profil…";
+    const progress = $("#npImport")?.checked ? guestProg : {};
+    const r=await api("POST","profiles",{master:$("#npMaster").value,name,pin,progress});
+    if(!r.ok){ m.className="msg err"; m.textContent=r.data.error; return; }
+    useProfile(r.data.profile, r.data.token, progress);
+  };
+  setTimeout(()=>$("#npName").focus(),50);
+}
+function manageView(){
+  const el=$("#prof"); let master="";
+  el.innerHTML=`<div class="top"><button class="x" id="pBack" aria-label="Tillbaka">‹</button><div style="flex:1"></div></div>
+    <h1>Hantera profiler</h1><p class="sub">Byt PIN-kod, ändra namn eller ta bort profiler.</p>
+    <form id="mForm"><label class="field"><span>Huvudlösenord</span><input id="mMaster" type="password" autocomplete="off" required></label>
+    <p class="msg" id="mMsg"></p><button class="btn" type="submit">Fortsätt</button></form><div id="mList"></div>`;
+  $("#pBack").onclick=()=>showProfiles();
+  const load=async()=>{
+    const r=await api("POST","admin",{master,action:"check"}), m=$("#mMsg");
+    if(!r.ok){ m.className="msg err"; m.textContent=r.data.error; return; }
+    $("#mForm").classList.add("hidden");
+    const list=r.data.profiles;
+    $("#mList").innerHTML = `<div class="card">${list.length?list.map(p=>`<div class="mrow" data-id="${esc(p.id)}"><b>${esc(p.name)}</b>
+        <input placeholder="Ny PIN" inputmode="numeric" maxlength="4" class="mPin"><button class="sbtn mSetPin">Spara PIN</button>
+        <button class="sbtn mRename">Byt namn</button><button class="sbtn danger mDel">Ta bort</button></div>`).join(""):"<p class='small'>Inga profiler ännu.</p>"}</div>
+      <p class="msg" id="mMsg2"></p>`;
+    const say=(t,ok)=>{ const x=$("#mMsg2"); x.className="msg "+(ok?"ok":"err"); x.textContent=t; };
+    $("#mList").querySelectorAll(".mrow").forEach(row=>{
+      const id=row.dataset.id, name=row.querySelector("b").textContent;
+      row.querySelector(".mSetPin").onclick=async()=>{
+        const pin=row.querySelector(".mPin").value;
+        if(!/^\d{4}$/.test(pin)) return say("PIN-koden ska vara fyra siffror.");
+        const r=await api("POST","admin",{master,action:"setpin",id,pin}); r.ok?say(`Ny PIN-kod sparad för ${name}.`,true):say(r.data.error);
+        row.querySelector(".mPin").value="";
+      };
+      row.querySelector(".mRename").onclick=async()=>{
+        const b=row.querySelector("b"); if(b.querySelector("input")) return;
+        b.innerHTML=`<input value="${esc(name)}" maxlength="20" style="width:100%">`; const inp=b.querySelector("input"); inp.focus();
+        const done=async()=>{ const nn=inp.value.trim(); if(!nn||nn===name){ load(); return; }
+          const r=await api("POST","admin",{master,action:"rename",id,name:nn}); if(r.ok){ if(session&&session.id===id){ session.name=nn; store.set("geo-session",session);} load(); setTimeout(()=>say("Namnet är ändrat.",true),50); } else say(r.data.error); };
+        inp.onkeydown=e=>{ if(e.key==="Enter") done(); }; inp.onblur=done;
+      };
+      let armed=false;
+      row.querySelector(".mDel").onclick=async e=>{
+        const btn=e.currentTarget;
+        if(!armed){ armed=true; btn.textContent="Tryck igen för att ta bort"; say(`${name} och alla framsteg tas bort för gott.`); setTimeout(()=>{armed=false;btn.textContent="Ta bort";},4000); return; }
+        const r=await api("POST","admin",{master,action:"delete",id});
+        if(r.ok){ if(session&&session.id===id){ session=null; store.set("geo-session",null); } try{ localStorage.removeItem("geo-progress:"+id); }catch(e){} load(); setTimeout(()=>say(`${name} är borttagen.`,true),50); }
+        else say(r.data.error);
+      };
+    });
+  };
+  $("#mForm").onsubmit=e=>{ e.preventDefault(); master=$("#mMaster").value; load(); };
+  setTimeout(()=>$("#mMaster").focus(),50);
+}
+
+if(PREVIEW || session){ renderHome(); if(session) syncNow(); } else showProfiles();
+try{ if(!PREVIEW && "serviceWorker" in navigator && location.protocol==="https:" && window.top===window.self) navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){}
+</script>
+</body>
+</html>
