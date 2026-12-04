@@ -193,6 +193,19 @@ body.quizmode .wrap{padding:0;max-width:none}
 #quiz .giveup{margin-top:6px}
 #quiz .linkbtn.giveup{padding:2px}
 @media (max-height:640px){#quiz .q{font-size:18px}#quiz .opt{min-height:44px;font-size:16px}#quiz .joker{margin-top:6px}}
+/* flags */
+#qFlag{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 0}
+#qFlag img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 8px 22px rgba(0,0,0,.18)}
+#qFlag.big img{width:100%}
+.opt.fl{padding:8px;display:flex;align-items:center;justify-content:center}
+.opt.fl img{display:block;height:clamp(52px,10.5vh,96px);width:auto;max-width:100%;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.opt.fl.ok,.opt.fl.bad{padding:4px;border:4px solid transparent}
+.flaggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.fcard{position:relative;border:0;background:var(--card);color:var(--ink);border-radius:16px;padding:8px 8px 6px;font-size:13px;font-weight:800;line-height:1.2;text-align:center;box-shadow:0 3px 0 var(--line);cursor:pointer}
+.fcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;box-shadow:0 0 0 1px rgba(0,0,0,.12);margin-bottom:6px}
+.fcard .lv{position:absolute;right:6px;top:6px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.fcard.peek span{visibility:hidden}
+.fcard.peek.show span{visibility:visible}
 /* answer sheet */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;transform:translateY(110%);transition:transform .25s ease-out}
 .sheet.show{transform:none}
@@ -264,7 +277,7 @@ footer a{color:inherit}
   </div>
   <p class="q" id="qText"></p>
   <p class="qh" id="qHint"></p>
-  <div id="qMapWrap"><div id="qMap"></div></div>
+  <div id="qMapWrap"><div id="qMap"></div><div id="qFlag" class="hidden"></div></div>
   <div id="answerArea"></div>
 </section>
 <section id="result" class="hidden"></section>
@@ -297,6 +310,8 @@ const TOPICS = {
     {id:"oceaner", name:"Världshav", what:"världshavet", ask:"Vilket världshav är markerat?", em:"🌊"},
   ],
 };
+const FLAG_TOPIC = {id:"flaggor", name:"Flaggor", src:"lander", flag:true};
+const flagUrl = iso => (window.FLAG_DATA && window.FLAG_DATA[iso]) || `flags/${iso}.svg`;
 const topicsFor = mapId => mapId==="sverige" ? TOPICS.sverige : mapId==="varlden" ? TOPICS.varlden : TOPICS.cont;
 const mapName = id => id==="sverige" ? "Sverige" : id==="varlden" ? "Världskartan" : CONTS.find(c=>c.id===id).name;
 // all maps' item counts, so the home screen can show progress before a map is loaded
@@ -512,7 +527,7 @@ function makeMap(box, data, topic, opt={}){
 }
 
 /* ---------- LOOK & FEEL ---------- */
-const CAT_COL = {sverige:["#1d6fd8","#1557ad"], conts:["#22a35a","#187a42"], varlden:["#0aa2c0","#07788f"]};
+const CAT_COL = {sverige:["#1d6fd8","#1557ad"], conts:["#22a35a","#187a42"], varlden:["#0aa2c0","#07788f"], flaggor:["#e03e6c","#b52a53"]};
 const CONT_COL = {europa:["#6d5dfc","#4f40d6"], asien:["#f0563d","#c43d27"], afrika:["#f29b0b","#c27a00"],
   nordamerika:["#0e9bd8","#0a76a6"], sydamerika:["#18a34a","#127a37"], oceanien:["#e8478f","#bd2f6f"]};
 const MODE_COL = [["#8b5cf6","#6d3fd9"], ["#f97316","#cf5a0b"], ["#0ea5a4","#0b7c7b"]];
@@ -600,11 +615,12 @@ function renderHome(){
       ${card("sverige","🇸🇪","Sverige","Landskap, städer och sjöar", mapKnown("sverige"))}
       ${card("conts","🌍","Världsdelar","Länder, huvudstäder och hav", contK)}
       ${card("varlden","🌐","Världskartan","Kontinenter och världshav", mapKnown("varlden"))}
+      ${card("flaggor","🚩","Flaggor","Alla länders flaggor", flagKnown())}
     </div>
     <footer>Kartdata: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> och Lantmäteriet (via <a href="https://github.com/perliedman/svenska-landskap" target="_blank" rel="noopener">svenska-landskap</a>).</footer>`;
   bindWho(); bindSound();
   $("#home").querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
-    const g = b.dataset.go; if(g==="conts") renderConts(); else renderMapHome(g);
+    const g = b.dataset.go; if(g==="conts") renderConts(); else if(g==="flaggor") renderFlagHome(state.flagCont||"europa"); else renderMapHome(g);
   });
 }
 function renderConts(){
@@ -672,6 +688,39 @@ async function renderMapHome(mapId, topicId){
   });
 }
 
+/* ---------- FLAGS ---------- */
+function flagKnown(){ let k=0, n=0; for(const c of CONTS){ k += known(c.id, "flaggor"); n += COUNTS[c.id].lander; } return [k,n]; }
+const LV_COL = ["transparent","#ff9d8c","#ffc44d","#b5d77c","#62b97b","#2f9d55"];
+async function renderFlagHome(cont){
+  state.flagCont = cont; save();
+  show("topic");
+  const el = $("#topic"), col = CAT_COL.flaggor;
+  el.innerHTML = `<div class="top"><button class="x" id="tback" aria-label="Tillbaka">‹</button><h2>Flaggor</h2></div><p class="msg">Laddar…</p>`;
+  $("#tback").onclick = renderHome;
+  let data; try{ data = await getMap(cont); }catch(e){ el.querySelector(".msg").textContent = "Kunde inte ladda. Är du ansluten till internet?"; return; }
+  const items = itemsFor(data, FLAG_TOPIC).slice().sort((a,b)=>a.name.localeCompare(b.name,"sv"));
+  const key = it => pkey(cont, "flaggor", it.id);
+  const k = items.filter(i => level(key(i))>=3).length, f = items.length ? k/items.length : 0;
+  const cheer = k===0 ? "Börja öva så lär du dig flaggorna!" : f>=1 ? "Du kan alla flaggor här – fantastiskt!" : f>=.7 ? "Snart kan du allihop!" : "Bra, fortsätt så!";
+  const modes = [["flagMC","🤔","Gissa","Vilket land?"],["flagPick","🚩","Välj","Hitta flaggan"],["flagType","✏️","Skriv","Skriv landet"]];
+  el.innerHTML = `<div class="top"><button class="x" id="tback" aria-label="Tillbaka">‹</button><h2>Flaggor</h2></div>
+    <div class="tabs" style="grid-template-columns:repeat(3,minmax(0,1fr));${cvars(col)}">${CONTS.map(c=>`<button class="tab${c.id===cont?" on":""}" data-fc="${c.id}"><span class="te">${c.em}</span>${c.name}</button>`).join("")}</div>
+    <div class="card progress"><span class="medal">${medal(f)||"🌱"}</span><div style="flex:1"><b>Du kan ${k} av ${items.length}</b>
+      <div class="pbar"><i style="width:${pct(k,items.length)}%"></i></div><div class="small" style="margin-top:4px">${cheer}</div></div></div>
+    <div class="modes">${modes.map(([m,ic,t,s],i)=>`<button class="mode" style="${cvars(MODE_COL[i])}" data-m="${m}"><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></button>`).join("")}</div>
+    <div class="row" style="margin:0 2px 18px"><span class="label" style="margin:0">Antal frågor</span>
+      <div class="chips">${[5,10,20,0].map(n=>`<button class="chip${state.count===n?" on":""}" data-n="${n}">${n||"Alla"}</button>`).join("")}</div></div>
+    <div class="explore-h"><b>🔎 Alla flaggor</b><button class="chip${state.flagPeek?" on":""}" id="peek" style="font-size:14px;padding:6px 12px">${state.flagPeek?"Visa namnen":"Dölj namnen"}</button></div>
+    <div class="flaggrid">${items.map(it=>`<button class="fcard${state.flagPeek?" peek":""}" data-id="${esc(it.id)}"><img loading="lazy" src="${flagUrl(it.id)}" alt=""><span>${esc(it.name)}</span>${level(key(it))?`<i class="lv" style="background:${LV_COL[level(key(it))]}"></i>`:""}</button>`).join("")}</div>`;
+  $("#tback").onclick = renderHome;
+  el.querySelectorAll("[data-fc]").forEach(b => b.onclick = () => renderFlagHome(b.dataset.fc));
+  el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { state.count = +b.dataset.n; save(); renderFlagHome(cont); });
+  el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => startQuiz(cont, FLAG_TOPIC, b.dataset.m));
+  $("#peek").onclick = () => { state.flagPeek = !state.flagPeek; save(); renderFlagHome(cont); };
+  // with names hidden: tap a flag to see whose it is
+  el.querySelectorAll(".fcard.peek").forEach(b => b.onclick = () => b.classList.toggle("show"));
+}
+
 /* ---------- QUIZ ---------- */
 let Q = null;
 const PRAISE = ["Rätt! 🎉","Snyggt! ⭐","Grymt! 🚀","Helt rätt! 👏","Superbra! 🌟","Du kan det här! 💪","Perfekt! ✨"];
@@ -709,7 +758,8 @@ async function startQuiz(mapId, topic, mode, only){
   Q.mv.onTap(onMapTap);
   next();
 }
-$("#quit").onclick = () => { const q=Q; clearTimeout(q.auto); Q=null; hideSheet(); renderMapHome(q.mapId, q.topic.id); };
+const backTo = q => q.topic.flag ? renderFlagHome(q.mapId) : renderMapHome(q.mapId, q.topic.id);
+$("#quit").onclick = () => { const q=Q; clearTimeout(q.auto); Q=null; hideSheet(); backTo(q); };
 function setTexts(q, h){ $("#qText").innerHTML = q; $("#qHint").innerHTML = h||""; }
 function hideSheet(){ const s=$("#sheet"); if(s){ s.classList.remove("show"); } }
 function next(){
@@ -721,6 +771,10 @@ function next(){
   $("#answerArea").innerHTML = "";
   const mv = Q.mv; mv.clear();
   const m = Q.mode, t = Q.topic;
+  const flagView = !!t.flag && m!=="flagPick";
+  $("#qMap").classList.toggle("hidden", flagView); $("#qFlag").classList.toggle("hidden", !flagView);
+  if(flagView) $("#qFlag").innerHTML = `<img src="${flagUrl(it.id)}" alt="Flagga">`;
+  if(t.flag) return nextFlag(it, m);
   if(m==="find" || m==="capFind"){
     if(Q.i===0 || Q.lastWrong) mv.fit();
     setTexts(m==="find" ? `Var ligger <span class="nw"><span class="nm">${esc(it.name)}</span>?</span>` : `<span class="nm">${esc(it.cap.name)}</span> är huvudstad i vilket land?`,
@@ -777,6 +831,57 @@ function next(){
     $("#tGive").onclick = () => { if(Q.answered) return; inp.readOnly = true; answered(false); };
     setTimeout(()=>inp.focus({preventScroll:true}), 60);
   }
+}
+function nextFlag(it, m){
+  const mv = Q.mv;
+  if(m==="flagPick"){
+    mv.setCls(it, "hi"); if(it.dot) mv.ring(it); mv.zoomTo(it.bb, 0.22);
+    setTexts(`Vilken flagga har <span class="nw"><span class="nm">${esc(it.name)}</span>?</span>`, "");
+  } else setTexts("Vilket land har den här flaggan?", "");
+  if(m==="flagType"){
+    $("#answerArea").innerHTML = `<form class="typerow" id="tForm" autocomplete="off"><input class="answer" id="tIn" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Skriv landet…">
+      <button class="btn inline" type="submit">OK</button></form>
+      <button class="joker giveup" id="tHint">💡 Visa första bokstaven</button>
+      <button class="linkbtn giveup" id="tGive">Jag vet inte – visa svaret</button>`;
+    const inp = $("#tIn");
+    $("#tForm").onsubmit = e => {
+      e.preventDefault(); if(Q.answered) return;
+      const v = inp.value.trim(); if(!v) return;
+      const r = check(v, it);
+      inp.classList.add(r ? "ok" : "bad"); inp.readOnly = true;
+      answered(!!r, r==="close" ? `Nästan rätt stavat! Det heter <b>${esc(it.name)}</b>.` : r==="spell" ? `Det stavas <b>${esc(it.name)}</b>.` : null);
+    };
+    $("#tHint").onclick = () => {
+      if(Q.answered) return; Q.joker = true; $("#tHint").disabled = true;
+      const first = [...it.name][0];
+      if(!inp.value.toLowerCase().startsWith(first.toLowerCase())) inp.value = first + inp.value;
+      $("#qHint").innerHTML = `Det börjar på <b>${esc(first)}</b> och har ${[...it.name].length} tecken.`;
+      inp.focus();
+    };
+    $("#tGive").onclick = () => { if(Q.answered) return; inp.readOnly = true; answered(false); };
+    setTimeout(()=>inp.focus({preventScroll:true}), 60);
+    return;
+  }
+  const opts = [it, ...distractors(it, Q.items)].sort(()=>Math.random()-.5);
+  const pick = m==="flagPick";
+  $("#answerArea").innerHTML = `<div class="opts">${opts.map(o=>pick
+      ? `<button class="opt fl" data-id="${esc(o.id)}" aria-label="Flagga"><img src="${flagUrl(o.id)}" alt=""></button>`
+      : `<button class="opt" data-id="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div>
+    <button class="joker" id="joker">💡 Ta bort två fel</button>`;
+  $("#answerArea").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if(Q.answered) return;
+    const ok = b.dataset.id===it.id;
+    $("#answerArea").querySelectorAll(".opt").forEach(x => { x.disabled = true; if(x.dataset.id===it.id) x.classList.add("ok"); });
+    if(!ok) b.classList.add("bad");
+    $("#joker").disabled = true;
+    const chosen = Q.items.find(o => o.id===b.dataset.id);
+    answered(ok, !ok && pick && chosen ? `Du valde flaggan för ${esc(chosen.name)}.` : null);
+  });
+  $("#joker").onclick = () => {
+    if(Q.answered || Q.joker) return; Q.joker = true; $("#joker").disabled = true;
+    [...$("#answerArea").querySelectorAll(".opt")].filter(b=>b.dataset.id!==it.id).sort(()=>Math.random()-.5).slice(0,2)
+      .forEach(b => { b.disabled = true; b.classList.add("gone"); });
+  };
 }
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
 function lev(a, b){
@@ -861,7 +966,7 @@ function finish(){
   if(stars>=2){ sound("win"); confetti(); }
   if(q.missed.length) $("#rMiss").onclick = () => startQuiz(q.mapId, q.topic, q.mode, q.missed);
   $("#rAgain").onclick = () => startQuiz(q.mapId, q.topic, q.mode);
-  $("#rBack").onclick = () => renderMapHome(q.mapId, q.topic.id);
+  $("#rBack").onclick = () => backTo(q);
   syncNow();
 }
 document.addEventListener("keydown", e => {

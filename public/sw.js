@@ -1,4 +1,4 @@
-const CACHE = "geo-v1";
+const CACHE = "geo-v2";
 const MAPS = ["sverige", "europa", "asien", "afrika", "nordamerika", "sydamerika", "oceanien", "varlden"].map(m => `maps/${m}.json`);
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", ...MAPS];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
